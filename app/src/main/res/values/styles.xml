@@ -1,0 +1,10 @@
+<resources>
+  <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#000000</item>
+    <item name="android:colorAccent">#35DFC0</item>
+    <item name="android:navigationBarColor">#000000</item>
+    <item name="android:statusBarColor">#000000</item>
+    <item name="android:fontFamily">sans-serif</item>
+  </style>
+  <string name="accessibility_description">Menjalankan gestur dan teks hanya selama sesi berbagi aktif yang Anda setujui. Matikan akses kapan saja.</string>
+</resources>
