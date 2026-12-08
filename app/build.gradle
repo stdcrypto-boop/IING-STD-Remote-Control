@@ -1,0 +1,2 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android { namespace 'id.iingstd.remote'; compileSdk 35; defaultConfig { applicationId 'id.iingstd.remote'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' } }
