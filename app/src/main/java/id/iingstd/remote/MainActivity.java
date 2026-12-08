@@ -29,7 +29,7 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView hostStatus, hostCredentials, clientStatus, telemetry;
     private EditText address, pin, fingerprint;
-    private Button approve, startShare, connect, disconnect, home, back, keyboard;
+    private Button approve, startShare, connect, disconnect, home, back;
     private Mirror mirror;
     private LinearLayout page, setup;
     private NsdManager.DiscoveryListener discovery;
@@ -79,7 +79,12 @@ public final class MainActivity extends Activity {
         host.addView(hostCredentials);
         startShare = button(host, "Mulai berbagi", this::requestProjection);
         approve = button(host, "Tinjau permintaan sesi", this::approval);
-        button(host, "Aksesibilitas untuk kontrol", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        button(host, "Aksesibilitas untuk kontrol", () -> new AlertDialog.Builder(this)
+                .setTitle("Izin kontrol layar")
+                .setMessage("Ketuk, geser, Home, dan Back tersedia hanya saat Anda menyetujui kontrol. Layanan tidak membaca teks atau isi elemen layar. Anda dapat menghentikan sesi lewat notifikasi.")
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Buka pengaturan", (d, w) -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
+                .show());
         button(host, "Hentikan berbagi", () -> stopService(new Intent(this, ShareService.class)));
 
         LinearLayout controller = card(setup, "Kendalikan HP lain");
@@ -102,7 +107,6 @@ public final class MainActivity extends Activity {
         LinearLayout controls = row();
         back = button(controls, "Back", () -> send("BACK"));
         home = button(controls, "Home", () -> send("HOME"));
-        keyboard = button(controls, "Ketik", this::textInput);
         disconnect = button(controls, "Putus", () -> closeClient("Sesi diputus."));
         controls.setVisibility(View.GONE);
         page.addView(controls);
@@ -235,21 +239,12 @@ public final class MainActivity extends Activity {
         ((View)disconnect.getParent()).setVisibility(View.VISIBLE);
         home.setEnabled(control);
         back.setEnabled(control);
-        keyboard.setEnabled(control);
     }
 
     private void send(String command) {
         Client active = client;
         if (active != null && active.control && mirror.geometry != 0)
             active.send(mirror.geometry, command);
-    }
-
-    private void textInput() {
-        EditText entry = new EditText(this);
-        entry.setHint("Teks untuk kolom aktif di HP tujuan");
-        entry.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(1000)});
-        new AlertDialog.Builder(this).setTitle("Kirim teks").setView(entry).setNegativeButton("Batal", null)
-                .setPositiveButton("Kirim", (dialog, which) -> send("TEXT " + entry.getText())).show();
     }
 
     private final class Client {

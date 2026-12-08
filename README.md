@@ -1,4 +1,4 @@
-# IING-STD Remote Control V1.0
+# IING-STD Remote Control V1.1
 
 Aplikasi Android 10–16 untuk bantuan jarak jauh dengan persetujuan di HP yang dibagikan. Satu APK, dua peran. Tanpa root, iklan, akun aplikasi, atau layanan relay.
 
@@ -15,11 +15,15 @@ Aplikasi Android 10–16 untuk bantuan jarak jauh dengan persetujuan di HP yang 
 - TLS 1.2/1.3 dan sertifikat lokal Android Keystore. Pengendali memeriksa fingerprint penuh sebelum PIN dikirim.
 - PIN sekali pakai, 2 menit, maksimal lima kegagalan per aktivasi. Pemilik HP tujuan memilih izin ulang untuk setiap sesi.
 - Streaming gambar JPEG sampai sekitar delapan frame per detik pada sisi maksimum 960 piksel. Rotasi memakai resize VirtualDisplay. Layar aman Android dapat tampil hitam.
-- Kontrol ketuk, swipe, Back, Home, dan input teks untuk kolom yang menerima ACTION_SET_TEXT. Aksesibilitas tidak memberi akses ke kolom sandi. Kontrol ditahan saat layar terkunci, ukuran tangkapan tidak cocok dengan layar penuh, atau saat sesi dihentikan.
+- Kontrol ketuk, swipe, Home, dan Back. Service aksesibilitas tidak meminta kemampuan membaca isi jendela atau bidang input. Ketik lewat keyboard layar HP tujuan. Sesi berakhir ketika layar tujuan mati, koneksi terputus, atau 30 menit telah berlalu. Pakai V1.1 di kedua HP karena protokol berubah.
 - Suhu yang ditampilkan adalah suhu baterai dari Android. Penemuan otomatis memakai mDNS, dengan IP manual untuk Wi-Fi yang memblokir multicast dan Tailscale. Gunakan port TCP 38741 di jaringan privat.
 - Tidak ada server eksternal atau izin berbagi layar yang dipakai ulang. Sesi berakhir saat koneksi terputus.
-- APK CI ditandatangani sebagai build debug. Pembaruan berikutnya memerlukan tanda tangan yang sama agar dapat dipasang di atasnya.
+- CI mengompilasi APK release tanpa kunci privat. Tanda tangani dengan kunci rilis di luar repo sebelum distribusi. Kunci rilis berbeda dari sertifikat debug V1.0.
 
 ## Build
 
-JDK 17, Gradle 8.9, Android SDK 35. Jalankan `bash tests/run.sh` dan `gradle :app:assembleDebug`. GitHub Actions menjalankan pemeriksaan protokol, memverifikasi APK, lalu menerbitkan aset rilis. Uji pada dua HP fisik masih diperlukan untuk jalur MediaProjection, Aksesibilitas, penemuan Wi-Fi, dan Tailscale.
+JDK 17, Gradle 8.9, Android SDK 35. Jalankan `bash tests/run.sh` dan `gradle :app:assembleRelease`. GitHub Actions menjalankan pemeriksaan protokol, memeriksa APK release dan menyediakan artefak unsigned. Uji pada dua HP fisik masih diperlukan untuk jalur MediaProjection, Aksesibilitas, penemuan Wi-Fi, dan Tailscale.
+
+## Play Protect
+
+Kontrol gestur masih memakai layanan aksesibilitas Android dengan persetujuan eksplisit. Play Protect dapat tetap membatasi pemasangan melalui browser. Tanda tangan rilis tidak menjamin persetujuan Play Protect.

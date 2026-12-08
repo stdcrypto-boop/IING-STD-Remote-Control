@@ -33,6 +33,7 @@ public final class ShareService extends Service {
     static volatile String lastStatus = "Berbagi layar nonaktif.";
     static final String CHANNEL = "share";
     private static final int NOTIFICATION = 17;
+    private static final long SESSION_LIMIT_MS = 30 * 60_000L;
     private static final long PIN_WINDOW_MS = 120_000L;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Object sockets = new Object();
@@ -59,9 +60,17 @@ public final class ShareService extends Service {
     private volatile long lastFrame;
     private volatile int displayRotation = -1;
     private volatile boolean fullDisplay;
+    private boolean screenReceiverRegistered;
+    private final Runnable endAtLimit = () -> halt("Batas sesi 30 menit tercapai.");
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) halt("Sesi berakhir saat layar HP tujuan mati.");
+        }
+    };
     private long lastRemoteCommand;
     private int capturedWidth, capturedHeight;
 
+    boolean isStreaming() { return streaming && !ended; }
     String pin() { return pin; }
     String fingerprint() { return fingerprint; }
     String requester() { return requester; }
@@ -101,6 +110,10 @@ public final class ShareService extends Service {
             if (data == null) throw new IllegalArgumentException();
             projection = getSystemService(MediaProjectionManager.class).getMediaProjection(Activity.RESULT_OK, data);
             if (projection == null) throw new IllegalStateException();
+            IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, screen, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(screenOff, screen);
+            screenReceiverRegistered = true;
             captureThread = new HandlerThread("iing-capture");
             captureThread.start();
             capture = new Handler(captureThread.getLooper());
@@ -171,6 +184,7 @@ public final class ShareService extends Service {
                         main.post(() -> halt("Permintaan sesi ditolak atau kedaluwarsa."));
                         return;
                     }
+                    server.close();
                     socket.setSoTimeout(15_000);
                     stream(socket, in, out);
                     return;
@@ -208,6 +222,7 @@ public final class ShareService extends Service {
         main.post(() -> {
             if (!ended) {
                 unadvertise();
+                main.postDelayed(endAtLimit, SESSION_LIMIT_MS);
                 setStatus(inputEnabled ? "Sesi aktif · layar dan kontrol" : "Sesi aktif · hanya layar");
             }
         });
@@ -230,6 +245,7 @@ public final class ShareService extends Service {
                 ByteBuffer packet = ByteBuffer.wrap(bytes);
                 int geometry = packet.getInt();
                 String command = new String(bytes, 4, bytes.length - 4, StandardCharsets.UTF_8);
+                if (!Wire.isControl(command)) return;
                 main.post(() -> {
                     RemoteInput controller = RemoteInput.instance;
                     if (controller != null) controller.accept(this, geometry, command);
@@ -391,6 +407,11 @@ public final class ShareService extends Service {
         pin = requester = null;
         if (approval != null) approval.countDown();
         unadvertise();
+        main.removeCallbacks(endAtLimit);
+        if (screenReceiverRegistered) {
+            unregisterReceiver(screenOff);
+            screenReceiverRegistered = false;
+        }
         synchronized (sockets) {
             try { if (peer != null) peer.close(); } catch (IOException ignored) {}
             try { if (listener != null) listener.close(); } catch (IOException ignored) {}

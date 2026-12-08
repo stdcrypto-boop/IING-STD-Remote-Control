@@ -10,6 +10,7 @@ public final class WireTest {
         check(Wire.fingerprint("ab ".repeat(32)).equals("AB".repeat(32)), "fingerprint normalization");
         check(Wire.fingerprint("AB".repeat(31)).isEmpty(), "truncated identity");
         check(Wire.gesture("GESTURE 0 .25 1 .75 250") != null, "valid swipe");
+        check(Wire.isControl("HOME") && Wire.isControl("BACK") && !Wire.isControl("TEXT hello"), "gesture-only control");
         for (String bad : new String[]{"GESTURE NaN 0 0 0 50", "GESTURE 0 0 2 0 50",
                 "GESTURE 0 0 0 0 1001", "GESTURE 0 0 0 0 0", "UNKNOWN"}) {
             check(Wire.gesture(bad) == null, "invalid input: " + bad);

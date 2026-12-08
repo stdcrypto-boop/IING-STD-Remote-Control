@@ -6,5 +6,5 @@
     <item name="android:statusBarColor">#000000</item>
     <item name="android:fontFamily">sans-serif</item>
   </style>
-  <string name="accessibility_description">Menjalankan gestur dan teks hanya selama sesi berbagi aktif yang Anda setujui. Matikan akses kapan saja.</string>
+  <string name="accessibility_description">Menjalankan ketuk, geser, Home, dan Back hanya selama sesi yang Anda setujui. Layanan tidak membaca teks atau isi elemen layar.</string>
 </resources>

@@ -8,7 +8,7 @@ import java.util.Locale;
 final class Wire {
     static final int PORT = 38741;
     static final String TYPE = "_iingremote._tcp.";
-    static final String VERSION = "IING/1";
+    static final String VERSION = "IING/2";
     static final int FRAME = 1, STATUS = 2, INPUT = 3, KEEPALIVE = 4;
     static final int MAX_FRAME = 2 * 1024 * 1024;
     static final int MAX_TEXT = 4096;
@@ -59,6 +59,10 @@ final class Wire {
         Gesture(float x1, float y1, float x2, float y2, int ms) {
             this.x1 = x1; this.y1 = y1; this.x2 = x2; this.y2 = y2; this.ms = ms;
         }
+    }
+
+    static boolean isControl(String command) {
+        return command.equals("HOME") || command.equals("BACK") || gesture(command) != null;
     }
 
     static Gesture gesture(String value) {
